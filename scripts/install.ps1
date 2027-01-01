@@ -44,7 +44,11 @@ param([ValidateSet('install','update','uninstall')][string]$Action = 'install')
                 Invoke-WebRequest -UseBasicParsing -Uri "$base/$name" -OutFile (Join-Path $stage $name)
             }
             $archive = Join-Path $stage $file
-            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try {
+                $digest = $sha.ComputeHash([IO.File]::ReadAllBytes($archive))
+                $hash = [BitConverter]::ToString($digest).Replace('-', '')
+            } finally { $sha.Dispose() }
             $sums = Get-Content -LiteralPath (Join-Path $stage 'SHA256SUMS')
             if ($sums -notcontains "$hash  $file") { throw 'Invalid archive checksum.' }
             Add-Type -AssemblyName System.IO.Compression.FileSystem

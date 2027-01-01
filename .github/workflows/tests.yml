@@ -39,6 +39,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: python tests/install.py bash
       - if: runner.os == 'Windows'
-        run: |
-          python tests/install.py pwsh
-          python tests/install.py powershell
+        run: python tests/install.py pwsh
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: python tests/install.py powershell
