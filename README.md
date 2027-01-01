@@ -1,10 +1,10 @@
 # Live Plan for OpenCode
 
-Follow a coding agent's progress without scrolling back through the conversation. The terminal sidebar shows what’s done, what’s underway and where the agent needs help.
+**Live Plan is an OpenCode plugin that enables AI coding agents to create, maintain and update structured task plans directly in the terminal sidebar.** Track progress in real time with nested subtasks, completion indicators, short notes and explicit blockers as your agent works through a task.
 
 ![OpenCode investigating duplicate shipment alerts with two of six steps complete](assets/overview.png)
 
-[Install](#install) · [Quick start](#quick-start) · [Agent tool](#agent-tool) · [Download v1.0.0](https://github.com/TanWeiXuan/opencode-live-plan/releases/tag/v1.0.0)
+[Why Live Plan?](#why-live-plan) · [Install](#install) · [Quick start](#quick-start) · [Agent tool](#agent-tool) · [Download v1.0.0](https://github.com/TanWeiXuan/opencode-live-plan/releases/tag/v1.0.0)
 
 | Expanded | Collapsed | Finished |
 | --- | --- | --- |
@@ -12,6 +12,29 @@ Follow a coding agent's progress without scrolling back through the conversation
 | See findings and detours below each step. | Click **Plan** to keep only active and blocked work visible. | Review what the agent verified. |
 
 Screenshots show a scripted example in the real OpenCode 2.7.0 terminal UI. The plugin updates when the agent calls the tool. It cannot independently verify the agent’s claims.
+
+## Why Live Plan?
+
+OpenCode 2.7.0’s [Plan agent](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/plugin/plan.ts) helps you explore a codebase and decide what to do before implementation. Live Plan keeps that work visible as the agent proceeds. For example, the Build agent can add a diagnostic substep, record the cause of a failure and flag a blocked test while it works on a fix.
+
+OpenCode also includes an experimental [Todo tool](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/core/src/tool/plugin/todo.ts) called `todowrite`. It’s [off by default in 2.7.0](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/schema/src/config/flag.ts#L11). If you enable both tools, the agent can maintain two separate lists. Ask it to use `update_plan` to keep progress in Live Plan.
+
+| Feature | Built-in Todo | Live Plan |
+| --- | :---: | :---: |
+| Live sidebar | ✅ | ✅ |
+| Collapsible list | ✅ | ✅ |
+| Nested substeps | ❌ | ✅ |
+| Dedicated notes | ❌ | ✅ |
+| Explicit blocked status | ❌ | ✅ |
+| Persistent progress counter | ❌ | ✅ |
+| Active tasks visible when collapsed | ❌ | ✅ |
+| Dedicated agent read operation | ❌ | ✅ |
+| Conversation revert support | ✅ | ❌ |
+| Desktop support | ✅ | ❌ |
+
+The [built-in terminal sidebar](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/tui/src/feature-plugins/sidebar/todo.tsx) shows a remaining count when collapsed. Live Plan keeps the completed count, active steps and blockers visible. OpenCode also displays [todos on Desktop](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/desktop/features/timeline-extras/src/todos.rs).
+
+When you revert a conversation, [OpenCode reconstructs the Todo list](https://github.com/anomalyco/opencode/blob/v2.7.0/packages/tui/src/util/todo.ts) from the last successful `todowrite` before the revert point. Live Plan keeps the latest snapshot in session metadata. After a revert, ask the agent to read the plan and reopen any steps you undid.
 
 ## Install
 
@@ -49,11 +72,31 @@ These shortcuts run downloaded scripts. You can [inspect the scripts](scripts) f
 
 ## Quick start
 
-Reopen OpenCode and try this prompt in a project.
+Reopen OpenCode in your project. Live Plan automatically guides the agent to use `update_plan` for multi-step work. Naming the tool explicitly can help the agent choose the right list, especially if you also use `todowrite`.
 
-> Investigate a failing test. Put your plan in the sidebar, record the cause as a note, fix it and rerun the test.
+### Test the plugin
+
+```text
+Use update_plan to create a three-step plan for reviewing this project's structure. Mark the first step as in progress. Do not modify any files.
+```
 
 Press **Ctrl+X**, then **B** to toggle the sidebar. You can also search for **Toggle sidebar** in **Ctrl+P**. The panel appears after the first nonempty plan. Click the Plan heading to fold or expand it. The count includes substeps and excludes skipped rows.
+
+### Real-world coding task
+
+Use the Build agent and include the failing test name or output with this prompt.
+
+```text
+Use update_plan to track your progress while investigating the failing test. Create the plan before starting, add substeps as you discover issues, record the root cause as a note, implement the fix and rerun the test. Update the plan as you complete each step.
+```
+
+### Resume existing work
+
+Reopen the session that contains the plan.
+
+```text
+Call update_plan with {} to read the existing plan, then continue from the first unfinished step. Preserve completed steps and existing notes.
+```
 
 ## Agent tool
 
