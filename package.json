@@ -1,0 +1,16 @@
+{
+  "name": "opencode-live-plan",
+  "version": "1.0.0",
+  "description": "A live, collapsible plan in the OpenCode terminal sidebar.",
+  "repository": "github:TanWeiXuan/opencode-live-plan",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tui": "./src/tui.tsx"
+  },
+  "files": ["src", "README.md", "LICENSE"],
+  "scripts": {"test": "bun test"},
+  "dependencies": {"@opencode/plugin": "2.7.0"},
+  "peerDependencies": {"solid-js": "^1.9.0"}
+}

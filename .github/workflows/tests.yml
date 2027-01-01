@@ -1,0 +1,44 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bun test
+      - run: python scripts/package.py
+      - name: Get OpenCode 2.7.0
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/anomalyco/opencode/releases/download/v2.7.0'
+          $dir = Join-Path $env:RUNNER_TEMP oc
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          if ($IsWindows) {
+            $file = 'opencode-windows-x64.zip'
+            $sha = 'f4c6984bf4c2a1992ddaba521ffb6d2010928257b625a73c503f7f793c0dd7fa'
+          } else {
+            $file = 'opencode-linux-x64.tar.gz'
+            $sha = 'da3079ad0a80fa2c4c751ac5a14e1d6f7877f2529cbc417a039fe563e7171c60'
+          }
+          curl -fsSL --retry 3 "$base/$file" -o $file
+          if ((Get-FileHash $file).Hash -ne $sha) { throw 'Unexpected OpenCode checksum' }
+          if ($IsWindows) { Expand-Archive $file $dir } else { tar -xzf $file -C $dir }
+          $dir >> $env:GITHUB_PATH
+      - run: opencode --version
+      - if: runner.os == 'Linux'
+        run: python tests/install.py bash
+      - if: runner.os == 'Windows'
+        run: |
+          python tests/install.py pwsh
+          python tests/install.py powershell
