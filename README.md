@@ -2,16 +2,23 @@
 
 **Live Plan is an OpenCode plugin that enables AI coding agents to create, maintain and update structured task plans directly in the terminal sidebar.** Track progress in real time with nested subtasks, completion indicators, short notes and explicit blockers as your agent works through a task.
 
-![OpenCode investigating duplicate shipment alerts with two of six steps complete](assets/overview.png)
+![Live Plan in OpenCode, from reproducing duplicate alerts through resolving a blocked check and passing all tests](assets/live-plan.gif)
 
 [Why Live Plan?](#why-live-plan) · [Install](#install) · [Quick start](#quick-start) · [Agent tool](#agent-tool) · [Download v1.0.0](https://github.com/TanWeiXuan/opencode-live-plan/releases/tag/v1.0.0)
+
+<details>
+<summary>View the full terminal and still screenshots</summary>
+
+![OpenCode investigating duplicate shipment alerts with two of six steps complete](assets/overview.png)
 
 | Expanded | Collapsed | Finished |
 | --- | --- | --- |
 | ![Plan with nested tests and a missing signature](assets/detailed-plan.png) | ![Active tests and the remaining blocker](assets/collapsed.png) | ![All eight items complete with verification notes](assets/completed.png) |
 | See findings and detours below each step. | Click **Plan** to keep only active and blocked work visible. | Review what the agent verified. |
 
-Screenshots show a scripted example in the real OpenCode 2.7.0 terminal UI. The plugin updates when the agent calls the tool. It cannot independently verify the agent’s claims.
+</details>
+
+The animation and screenshots show a scripted example in the real OpenCode 2.7.0 terminal UI. The plugin updates when the agent calls the tool. It cannot independently verify the agent’s claims.
 
 ## Why Live Plan?
 
